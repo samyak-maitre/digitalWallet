@@ -25,6 +25,6 @@ public class UserController{
 
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id){
-        return userService.getUserById(id).map().orElse(ResponseEntity.notFound().build());
+        return userService.getUserByID(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 }

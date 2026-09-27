@@ -27,7 +27,7 @@ public class WalletService {
 
         Wallet wallet = getWalletByUserId(userId);
         wallet.setBalance(wallet.getBalance().add(amount));
-        return WalletRepository.save(wallet);
+        return walletRepository.save(wallet);
     }
 
     @Transactional

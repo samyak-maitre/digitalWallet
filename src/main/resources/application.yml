@@ -1,20 +1,13 @@
-spring:
-  application:
-    name: digital-wallet
+spring.application.name=digital-wallet
 
-  datasource:
-    url: jdbc:postgresql://localhost:5432/digital_wallet_db
-    username: postgres
-    password: postgrespassword
-    driver-class-name: org.postgresql.driver
+spring.datasource.url=jdbc:h2:mem:digitalwalletdb
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=password
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
 
-    jpa:
-      hibernate:
-        ddl-auto: update
-      show-sql: true
-      properties:
-        hibernate:
-          format_sql: true
+spring.h2.console.enabled=true
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
 
-  server:
-    port: 8080
+server.port=8080

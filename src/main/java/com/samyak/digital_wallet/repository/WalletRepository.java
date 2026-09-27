@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface WalletRepository  extends JpaRepository{
+public interface WalletRepository  extends JpaRepository<Wallet, Long>{
     Optional<Wallet> findByUserId(Long userId);    
 }
