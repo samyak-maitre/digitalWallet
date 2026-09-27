@@ -3,7 +3,6 @@ package com.samyak.digital_wallet.service;
 import com.samyak.digital_wallet.model.User;
 import com.samyak.digital_wallet.model.Wallet;
 import com.samyak.digital_wallet.repository.UserRepository;
-import com.samyak.digital_wallet.repository.UserRespository;
 import com.samyak.digital_wallet.repository.WalletRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,11 +13,11 @@ import java.util.Optional;
 @Service
 public class UserService {
     
-    private final UserRespository userRespository;
+    private final UserRepository userRepository;
     private final WalletRepository walletRepository;
 
-    public UserService(UserRespository userRespository, WalletRepository walletRepository){
-        this.userRespository = userRespository;
+    public UserService(UserRepository userRepository, WalletRepository walletRepository){
+        this.userRepository = userRepository;
         this.walletRepository = walletRepository;
     }
 
@@ -42,14 +41,14 @@ public class UserService {
         user.setWallet(wallet);
 
         //SAVE USER (JPA CASCADE SAVES WALLET AUTOMATICALLY)
-        return userRespository.save(user);
+        return userRepository.save(user);
     }
 
     public Optional<User> getUserByEmail(String email){
-        return userRespository.findByEmail(email);
+        return userRepository.findByEmail(email);
     }
 
     public Optional<User> getUserByID(Long id){
-        return userRespository.findById(id);
+        return userRepository.findById(id);
     }
 }

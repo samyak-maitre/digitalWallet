@@ -20,14 +20,14 @@ public class WalletService {
     }
 
     @Transactional
-    public Wallet addFunds(Long userId, BigDecimal amount){
-        if(amount.compareTo(BigDecimal.ZERO) <= 0){
+    public Wallet addFunds(Long userId, BigDecimal amount) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Amount to add must be positive!");
         }
 
         Wallet wallet = getWalletByUserId(userId);
         wallet.setBalance(wallet.getBalance().add(amount));
-        return walletRepository.save(wallet);
+        return WalletRepository.save(wallet);
     }
 
     @Transactional
