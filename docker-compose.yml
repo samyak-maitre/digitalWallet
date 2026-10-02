@@ -1,6 +1,6 @@
+version: '3.8'
 
 services:
-  # Database Service
   postgres:
     image: postgres:15-alpine
     container_name: digital_wallet_db
@@ -13,11 +13,14 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  # Spring Boot Application Service
+  redis:
+    image: redis:7-alpine
+    container_name: digital_wallet_redis
+    ports:
+      - "6379:6379"
+
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     container_name: digital_wallet_app
     ports:
       - "8080:8080"
@@ -27,8 +30,13 @@ services:
       SPRING_DATASOURCE_PASSWORD: postgrespassword
       SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      
+      # Spring Data Redis Host & Port
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
     depends_on:
       - postgres
+      - redis
 
 volumes:
   postgres_data:
