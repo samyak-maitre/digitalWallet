@@ -1,5 +1,7 @@
 package com.samyak.digital_wallet.service;
 
+import com.samyak.digital_wallet.exception.InsufficientBalanceException;
+import com.samyak.digital_wallet.exception.WalletNotFoundException;
 import com.samyak.digital_wallet.model.Wallet;
 import com.samyak.digital_wallet.repository.WalletRepository;
 import org.springframework.stereotype.Service;
@@ -11,8 +13,6 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 
-
-
 @Service
 public class WalletService {
     private final WalletRepository walletRepository;
@@ -23,7 +23,8 @@ public class WalletService {
 
     @Cacheable(value = "wallets", key = "#userId")
     public Wallet getWalletByUserId(Long userId){
-        return walletRepository.findByUserId(userId).orElseThrow(() -> new RuntimeException("Wallet not found for user ID: " + userId));
+        return walletRepository.findByUserId(userId)
+                .orElseThrow(() -> new WalletNotFoundException("Wallet not found for User ID: " + userId));
     }
 
     @Transactional
@@ -52,21 +53,22 @@ public class WalletService {
             throw new IllegalArgumentException("Cannot transfer money to yourself!");
         }
 
+        // Fetch wallets first so we have the references
         Wallet senderWallet = getWalletByUserId(senderUserId);
         Wallet receiverWallet = getWalletByUserId(receiverUserId);
 
-        //CHECK FOR ENOUGH BALANCE
-        if(senderWallet.getBalance().compareTo(amount)<0){
-            throw new RuntimeException("Insufficient balance in sender's wallet!");
+        // Check for enough balance using our custom domain exception
+        if (senderWallet.getBalance().compareTo(amount) < 0) {
+            throw new InsufficientBalanceException("Insufficient balance in sender's wallet");
         }
 
-        //DEDUCT FROM SENDER
+        // Deduct from sender
         senderWallet.setBalance(senderWallet.getBalance().subtract(amount));
 
-        //ADD TO RECEIVER
+        // Add to receiver
         receiverWallet.setBalance(receiverWallet.getBalance().add(amount));
 
-        walletRepository.save(receiverWallet);
         walletRepository.save(senderWallet);
+        walletRepository.save(receiverWallet);
     }
 }
