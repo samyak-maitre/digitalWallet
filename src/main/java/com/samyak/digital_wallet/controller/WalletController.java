@@ -19,14 +19,28 @@ public class WalletController {
         this.walletService = walletService;
     }
 
+    // @GetMapping("/user/{userId}")
+    // public ResponseEntity<Wallet> getWallet(@PathVariable Long userId){
+    //     return ResponseEntity.ok(walletService.getWalletByUserId(userId));
+    // }
+
+    // @PostMapping("/add-funds")
+    // public ResponseEntity<Wallet> addFunds(@RequestParam Long userId, @RequestParam BigDecimal amount){
+    //     return ResponseEntity.ok(walletService.addFunds(userId, amount));
+    // }
+
     @GetMapping("/user/{userId}")
-    public ResponseEntity<Wallet> getWallet(@PathVariable Long userId){
-        return ResponseEntity.ok(walletService.getWalletByUserId(userId));
+    public ResponseEntity<Wallet> getWalletByUserId(@PathVariable Long userId) {
+        Wallet wallet = walletService.getWalletByUserId(userId);
+        return ResponseEntity.ok(wallet);
     }
 
-    @PostMapping("/add-funds")
-    public ResponseEntity<Wallet> addFunds(@RequestParam Long userId, @RequestParam BigDecimal amount){
-        return ResponseEntity.ok(walletService.addFunds(userId, amount));
+    @PostMapping("/{userId}/add")
+    public ResponseEntity<Wallet> addFunds(
+            @PathVariable Long userId,
+            @RequestParam BigDecimal amount) {
+        Wallet updatedWallet = walletService.addFunds(userId, amount);
+        return ResponseEntity.ok(updatedWallet);
     }
 
     @PostMapping("/transfer")

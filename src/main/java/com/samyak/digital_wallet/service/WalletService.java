@@ -44,28 +44,38 @@ public class WalletService {
         @CacheEvict(value = "wallets", key = "#senderUserId"),
         @CacheEvict(value = "wallets", key = "#receiverUserId")
     })
-    public void transferMoney(Long senderUserId, Long receiverUserId, BigDecimal amount){
-        if(amount.compareTo(BigDecimal.ZERO) <= 0){
+    public void transferMoney(Long senderUserId, Long receiverUserId, BigDecimal amount) {
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Transfer amount must be greater than zero!");
         }
 
-        if(senderUserId.equals(receiverUserId)){
+        if (senderUserId.equals(receiverUserId)) {
             throw new IllegalArgumentException("Cannot transfer money to yourself!");
         }
 
-        // Fetch wallets first so we have the references
-        Wallet senderWallet = getWalletByUserId(senderUserId);
-        Wallet receiverWallet = getWalletByUserId(receiverUserId);
+        // Deadlock Prevention: Acquire locks in a deterministic order based on ID
+        Long primaryLockId = senderUserId < receiverUserId ? senderUserId : receiverUserId;
+        Long secondaryLockId = senderUserId < receiverUserId ? receiverUserId : senderUserId;
 
-        // Check for enough balance using our custom domain exception
+        // Lock first wallet row
+        walletRepository.findByUserIdWithLock(primaryLockId)
+                .orElseThrow(() -> new WalletNotFoundException("Wallet not found for User ID: " + primaryLockId));
+
+        // Lock second wallet row
+        walletRepository.findByUserIdWithLock(secondaryLockId)
+                .orElseThrow(() -> new WalletNotFoundException("Wallet not found for User ID: " + secondaryLockId));
+
+        // Now re-fetch standard entities within the locked transaction context
+        Wallet senderWallet = walletRepository.findByUserId(senderUserId)
+                .orElseThrow(() -> new WalletNotFoundException("Wallet not found for User ID: " + senderUserId));
+        Wallet receiverWallet = walletRepository.findByUserId(receiverUserId)
+                .orElseThrow(() -> new WalletNotFoundException("Wallet not found for User ID: " + receiverUserId));
+
         if (senderWallet.getBalance().compareTo(amount) < 0) {
             throw new InsufficientBalanceException("Insufficient balance in sender's wallet");
         }
 
-        // Deduct from sender
         senderWallet.setBalance(senderWallet.getBalance().subtract(amount));
-
-        // Add to receiver
         receiverWallet.setBalance(receiverWallet.getBalance().add(amount));
 
         walletRepository.save(senderWallet);
