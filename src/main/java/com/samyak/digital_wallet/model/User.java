@@ -27,7 +27,8 @@ public class User implements Serializable {
     @Column(nullable = false)
     private String name;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
-    @JsonManagedReference // <-- ADD THIS ANNOTATION
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
     private Wallet wallet;
 }
+

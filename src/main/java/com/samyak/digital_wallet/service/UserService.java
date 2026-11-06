@@ -36,6 +36,7 @@ public class UserService {
         Wallet wallet = new Wallet();
         wallet.setBalance(BigDecimal.ZERO);
         wallet.setCurrency("INR");
+        // wallet.setUser(user);
         wallet.setUser(user);
 
         user.setWallet(wallet);

@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Wallet implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,7 +29,11 @@ public class Wallet implements Serializable {
     private String currency = "INR";
 
     @OneToOne
-    @JoinColumn(name = "user_id", referencedColumnName = "id")
-    @JsonBackReference // <-- ADD THIS ANNOTATION
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false, unique = true)
+    @JsonBackReference
     private User user;
+
+    public Long getUserId() {
+        return user != null ? user.getId() : null;
+    }
 }
