@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Optional;
+import java.util.*;
 
 @Service
 public class UserService {
@@ -51,5 +52,9 @@ public class UserService {
 
     public Optional<User> getUserByID(Long id){
         return userRepository.findById(id);
+    }
+
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
     }
 }
